@@ -122,7 +122,7 @@ colnames(training_context)[which(intent==1)]
 
 
 # Sample Splitting analysis of statistical significance
- 
+
 pre_extent <- rep(0,1000)
 pre_extent[indexs[which(result_2$x>=0.5)]] <- 1
 intent <- oofos:::compute_psi(pre_extent,whole_context)
@@ -213,7 +213,8 @@ saveRDS(absb,"results_credit_data/absb.RDS")
 ## obsb
 
 #obsb <- get_obsb(training_context)
-obsb <- readRDS("results_credit_data_final_n_500/obsb.RDS")
+#obsb <- readRDS("results_credit_data_final_n_500/obsb.RDS")
+obsb <- readRDS("R/credit_data/obsb_500.RDS")
 ssd_vc_5 <- oofos:::discover_starshaped_subgroups(stylized_betweenness=obsb,objective=objective,complexity_measure=oofos:::compute_width,complexity_control=5,params=list(outputflag=1))
 saveRDS(ssd_vc_5,"results_credit_data_ssd_vc_5")
 test_vc_5 <- oofos::compute_starshaped_distr_test(ssd_vc_5)
