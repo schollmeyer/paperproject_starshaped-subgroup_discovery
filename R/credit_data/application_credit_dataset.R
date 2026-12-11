@@ -12,11 +12,16 @@ data(credit.data)
 dat <- credit.data
 dim(dat)
 # [1] 1000   21
+# 100 data points with 21 variables (including sex (column 9) and target credit status (column21)) 
 
-#generate formal context of covariates (sex (column 9) and credit status (column 21) are excluded)
-# TODO: comment
+# generate formal context of covariates (sex (column 9) and credit status (column 21) are excluded)
+# the function oofos:::get_auto_conceptual_scaling does an automated conceptual scaling:
+# categorical variables are nominally scaled, ordinal and numerical variables are interordinally acaled
 
 whole_context <- oofos:::get_auto_conceptual_scaling(dat[,-c(9,21)])
+dim(whole_context)
+# [1] 1000 2092
+
 # For the classical subgroup discoery we make a sample split approach because
 # optimizing under H0 is computationally very expensive
 set.seed(1234567)
