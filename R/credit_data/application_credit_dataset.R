@@ -19,6 +19,8 @@ dim(dat)
 # categorical variables are nominally scaled, ordinal and numerical variables are interordinally acaled
 
 whole_context <- oofos:::get_auto_conceptual_scaling(dat[,-c(9,21)])
+# 12 nominally scaled and 7 interordinally scaled covariates
+# therefore vc Dimension <= 12+7*2 = 26  
 dim(whole_context)
 # [1] 1000 2092
 # VC dimension of the whole context:
