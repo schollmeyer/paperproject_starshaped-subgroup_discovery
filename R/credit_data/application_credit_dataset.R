@@ -21,6 +21,11 @@ dim(dat)
 whole_context <- oofos:::get_auto_conceptual_scaling(dat[,-c(9,21)])
 dim(whole_context)
 # [1] 1000 2092
+# VC dimension of the whole context:
+
+vc_model <- oofos:::compute_extent_vc_dimension( t(unique(t(whole_context))))
+vc_result <- gurobi::gurobi(vc_model,params=list(timelimit=2*24*3600))
+
 
 # For the classical subgroup discoery we make a sample split approach because
 # optimizing under H0 is computationally very expensive
@@ -95,7 +100,7 @@ result_2$objval
 # [1] 0.3572364
 
 #Piatetsky-Shapiro quality value
-oofos:::quality(model_2,result_2)$piatetsky_shapiro
+oofos:::quality(model_2,result_2)$Piatetsky_Shapiro
 #[1] 38.738
 
 # For comparison: subgroup discovery with R package rsubgroup:
@@ -133,9 +138,13 @@ pre_extent[indexs[which(result_2$x>=0.5)]] <- 1
 intent <- oofos:::compute_psi(pre_extent,whole_context)
 extent <- oofos:::compute_phi(intent,whole_context)
 
+#n_1: number of persons (within the test dataset) in the subgorup with good credit status 
+#N_1: size of subgroup (within the test dataset) 
 n_1 <- sum((extent*(whole_objective>0))[-indexs] )
 N_1 <- sum(extent[-indexs])
 
+#n_1: number of persons (within the test dataset) ouside the subgorup with good credit status 
+#N_1: number of persons outside the subgroup (within the test dataset) 
 n_2 <- sum(((1-extent)*(whole_objective>0))[-indexs] )
 N_2 <- sum((1-extent)[-indexs])
 
