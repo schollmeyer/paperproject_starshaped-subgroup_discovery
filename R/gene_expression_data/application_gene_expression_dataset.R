@@ -33,14 +33,25 @@ rownames(ann) <- d[1,]
  x <- gene_filter(x)
  x <- log2(1+x)
  dim(x)
+
  x <- scaling(x)
 
  context <- oofos:::get_auto_conceptual_scaling(x)
 
+
  dim(context)
  #[1]     80 316836
 
- # This context has VC dimension 80!!!
+
+subcontext <- context[,which(colSums(context)==79)]
+dim(subcontext)
+#[1]   80 6751
+
+# -> VC dimension is 80
+# alternatively:
+# vc_model <- oofos::compute_extent_vc_dimension(subcontext)
+# vc_result <- gurobi::gurobi(vc_model)
+#  ->context has VC dimension 80!!!
 
  y <- ann$cell_type1
  table(y)/length(y)
