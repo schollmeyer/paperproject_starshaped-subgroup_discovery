@@ -95,3 +95,12 @@ for(k in (1:80)){
 }
 
 
+#### specific analysis with sample splittting approach and c = 3
+
+set.seed(123467)
+indexs <- sample((1:80),size=40)
+objective <- rep(0,80)
+objective[indexs] <- oofos:::compute_objective(data.frame(y=y[indexs]),"y","AT1")
+
+starshaped_discovery_gbsb <- oofos::discover_starshaped_subgroups(stylized_betweenness=gbsb,objective=objective, complexity_control = 3,complexity_measure=oofos::compute_width)
+
