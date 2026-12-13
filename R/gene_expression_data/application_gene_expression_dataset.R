@@ -61,6 +61,7 @@ dim(subcontext)
 #  0.5125   0.1500   0.1625   0.0375   0.1375
 
 objective <- oofos:::compute_objective(data.frame(y=y),"y","AT1")
+whole_objective <- oofos:::compute_objective(data.frame(y=y),"y","AT1")
 
 #gbsb <- get_gbsb(x)
 #saveRDS(gbsb,"results_treutlein_gbsb/absb.RDS")
@@ -102,5 +103,38 @@ indexs <- sample((1:80),size=40)
 objective <- rep(0,80)
 objective[indexs] <- oofos:::compute_objective(data.frame(y=y[indexs]),"y","AT1")
 
-starshaped_discovery_gbsb <- oofos::discover_starshaped_subgroups(stylized_betweenness=gbsb,objective=objective, complexity_control = 3,complexity_measure=oofos::compute_width)
+
+
+
+
+
+
+vcs <- (1:80)
+sigmas_train <- p_values_test <- rep(0,80)
+for(k in (1:80)){
+ssd_gbsb <- oofos::discover_starshaped_subgroups(stylized_betweenness=gbsb,objective=objective, complexity_control = k,complexity_measure=oofos::compute_width)
+temp <- oofos::compte_starshaped_distr_test(ssd_gsb)
+
+ sigmas_train[k] <- (ssd_gbsb$objval - mean(temp$objvalues))/sd(temp$objvalues)
+
+
+
+extent <- ssd_gbsb$star
+
+#n_1: number of persons (within the test dataset) in the subgorup with good credit status 
+#N_1: size of subgroup (within the test dataset) 
+
+n_1 <- sum((extent*(whole_objective>0))[-indexs] )
+N_1 <- sum(extent[-indexs])
+
+#n_1: number of persons (within the test dataset) ouside the subgorup with good credit status 
+#N_1: number of persons outside the subgroup (within the test dataset) 
+n_2 <- sum(((1-extent)*(whole_objective>0))[-indexs] )
+N_2 <- sum((1-extent)[-indexs])
+
+X <- rbind(c(n_1, N_1-n_1),c(n_2,N_2-n_2))
+p_values[k] <- fisher.test(X,alternative="greater")$p.value
+plot(vcs,p_values,ylim=c(10^-10,0.1),log="y")
+ }
+
 
