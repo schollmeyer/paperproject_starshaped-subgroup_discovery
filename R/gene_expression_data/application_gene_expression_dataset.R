@@ -110,10 +110,10 @@ objective[indexs] <- oofos:::compute_objective(data.frame(y=y[indexs]),"y","AT1"
 
 
 vcs <- (1:80)
-sigmas_train <- p_values_test <- rep(0,80)
+sigmas_train <- p_values_test <- rep(10^-10,80)
 for(k in (1:80)){
 ssd_gbsb <- oofos::discover_starshaped_subgroups(stylized_betweenness=gbsb,objective=objective, complexity_control = k,complexity_measure=oofos::compute_width)
-temp <- oofos::compte_starshaped_distr_test(ssd_gsb)
+temp <- oofos::compute_starshaped_distr_test(ssd_gbsb,indexs=indexs,plot_progress=FALSE,n_rep=1000)
 
  sigmas_train[k] <- (ssd_gbsb$objval - mean(temp$objvalues))/sd(temp$objvalues)
 
@@ -133,8 +133,9 @@ n_2 <- sum(((1-extent)*(whole_objective>0))[-indexs] )
 N_2 <- sum((1-extent)[-indexs])
 
 X <- rbind(c(n_1, N_1-n_1),c(n_2,N_2-n_2))
-p_values[k] <- fisher.test(X,alternative="greater")$p.value
-plot(vcs,p_values,ylim=c(10^-10,0.1),log="y")
+p_values_test[k] <- fisher.test(X,alternative="greater")$p.value
+plot(vcs,p_values_test,ylim=c(10^-10,0.1),log="y",type="l")
+ lines(vcs, sigmas_train/50, col="blue")
  }
 
 
