@@ -69,13 +69,43 @@ gbsb <- readRDS("../../results_treutlein_gbsb/gbsb.RDS")
 dimnames(gbsb)[[1]] <- dimnames(gbsb)[[2]] <- dimnames(gbsb)[[3]] <- rownames(x)
 
 # gbsb:
-starshaped_discovery_gbsb <- oofos::discover_starshaped_subgroups(stylized_betweenness=gbsb,objective=objective, complexity_control = 7,complexity_measure=oofos::compute_width)
-starshaped_discovery_gbsb$objval
+ssd_gbsb <- oofos::discover_starshaped_subgroups(stylized_betweenness=gbsb,objective=objective, complexity_control = 30,complexity_measure=oofos::compute_width)
+ssd_gbsb$objval
+#[1] 0.6741714
+
+
+
 set.seed(1234567)
 test_gbsb <- oofos:::compute_starshaped_distr_test(starshaped_discovery_gbsb, n_rep=10000)
 saveRDS(starshaped_discovery_gbsb,"results_treutlein/starshaped_discovery_gbsb")
 saveRDS(test_gbsb,"results_treutlein/test_gbsb")
+# [1] 0.6741714
+n_1 <- sum(ssd_gbsb$star*(y=="AT1"))
+N_1 <- sum(ssd_gbsb$star)
+p <- n_1/N_1
+p0 <- mean(y=="AT1")
+q <- n_1 *(p-p0)
+q
+# [1] 11.22917
+incidence <- ssd_gbsb$incidence
+relation_is_transitive(relations::as.relation(incidence))
+# [1] TRUE
+rnames <- cnames <- rep("",80)
+for(k in (1:80)){
+if(y[k]=="AT1"){rnames[k] <- paste("AT1", k)}
+ else{rnames[k] <- paste("_ _",k)}
+ if(ssd_gbsb$star[k]==1){cnames[k] =paste("S",k)}
+ else{cnames[k] <- paste("_",k)}
+        
+}
+rownames(incidence) <- rnames
+colnames(incidence) <- cnames
+write.csv2(incidence,"incidence.csv",quote=FALSE)
 
+#maximal elements of starshaped sets w.r.t. R(r,.,.)
+idxs <- which(ssd_gbsb$star==1)
+idxs[oofos:::compute_maximal_elements(incidence[idxs,idxs])]
+# [1] 21 33 40 53
 
 ##### extensive analysis for gbsb
 n_rep <- 1000
