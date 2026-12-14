@@ -138,6 +138,7 @@ objective[indexs] <- oofos:::compute_objective(data.frame(y=y[indexs]),"y","AT1"
 
 
 
+#### specific analysis with sample splittting approach and different c values
 
 vcs <- (1:80)
 sigmas_train <- p_values_test <- rep(10^-10,80)
@@ -168,4 +169,42 @@ plot(vcs,p_values_test,ylim=c(10^-10,0.1),log="y",type="l")
  lines(vcs, sigmas_train/50, col="blue")
  }
 
+saveRDS(p_values_test,"p_values.test.RDS")
+saveRDS(sigmas_train,"sigmas_train.RDS")
+
+
+library(ggplot2)
+
+# 1. Beispieldaten erstellen
+df <- data.frame(
+  h = 1:70,
+  sigma_train = sigmas_train[(1:70)],
+  sigma_test = qnorm(1-p_values_test[(1:70)])
+)
+
+# 2. Skalierungsfaktor berechnen
+# (Verhältnis der Maximalwerte von Hauptachse zu Nebenachse)
+faktor <- max(df$sigma_train) / max(df$sigma_test)
+
+# 3. Plot erstellen
+ggplot(df, aes(x = h)) +
+  # Erste Kurve (linke Achse - Originalwerte)
+  geom_line(aes(y = sigma_train, color = "training data"), linewidth = 1.2) +
+  
+  # Zweite Kurve (Werte werden mit dem Faktor herunterskaliert!)
+  geom_line(aes(y = sigma_test * faktor, color = "test data"), linewidth = 1.2) +
+  
+  # Y-Achsen definieren
+  scale_y_continuous(
+    name = "training data", # Linke Achse
+    sec.axis = sec_axis(
+      transform = ~ . / faktor, # Rückrechnung für die Beschriftung rechts
+      name = "test data" # Rechte Achse
+    )
+  ) +
+  
+  # Farben und Design anpassen
+  scale_color_manual(values = c("training data" = "firebrick", "test data" = "steelblue")) +
+  labs(x = "c", color = "") +
+  theme_minimal()
 
