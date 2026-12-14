@@ -1,15 +1,17 @@
 # set working directory
-setwd("C:/Git/paperproject_starshaped-subgroup_discovery")
+# setwd("C:/Git/paperproject_starshaped-subgroup_discovery")
 # needed libraries
 library(foreign)
-library(rsubgroup)
+#library(rsubgroup)
+library(liver)
 library(ggplot2)
 # load the data set credit ( https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data)
 # Thisis already the curated dataset, compare TODO
 # The variable sex (column 9) will be later deleted because it is actually not
 # the variable sex but instead a combination of sex and marital status
-data(credit.data)
-dat <- credit.data
+# data(credit.data)
+data(credit)
+dat <- credit
 dim(dat)
 # [1] 1000   21
 # 100 data points with 21 variables (including sex (column 9) and target credit status (column21)) 
@@ -22,11 +24,11 @@ whole_context <- oofos:::get_auto_conceptual_scaling(dat[,-c(9,21)])
 # 12 nominally scaled and 7 interordinally scaled covariates
 # therefore vc Dimension <= 12+7*2 = 26  
 dim(whole_context)
-# [1] 1000 2092
+# [1] 1000 2094
 # VC dimension of the whole context:
 
-vc_model <- oofos:::compute_extent_vc_dimension( t(unique(t(whole_context))))
-vc_result <- gurobi::gurobi(vc_model,params=list(timelimit=2*24*3600))
+#vc_model <- oofos:::compute_extent_vc_dimension( t(unique(t(whole_context))))
+#vc_result <- gurobi::gurobi(vc_model,params=list(timelimit=2*24*3600))
 
 
 # For the classical subgroup discoery we make a sample split approach because
@@ -39,8 +41,8 @@ test_context <- whole_context[-indexs,]
 # generate objective vector for optimization. This corresponds
 # (up to a multiplicative constant) to the
 # Piatetsky-Shapiro quality function for the target value credit-state==good
-objective <- oofos:::compute_objective(dat[indexs,],"class","good")
-whole_objective <- oofos:::compute_objective(dat,"class","good")
+objective <- oofos:::compute_objective(dat[indexs,],"credit_risk","good risk")
+whole_objective <- oofos:::compute_objective(dat,"credit_risk","good risk")
 
 table(objective)
 
@@ -64,7 +66,7 @@ model$A <- as.matrix(model$A)
 # add additional constraints that may help to speed up the optimization
 model <- oofos:::add_attr_antiimplications(model)
 #compute a preliminary result with timelimit of 10 minits
-# result_1 <- gurobi::gurobi(model,list(timelimit=60*10))
+ result_1 <- gurobi::gurobi(model,list(timelimit=60*10000000000))
 
 
 
@@ -86,7 +88,7 @@ result_1$runtime
 model_2 <- oofos:::add_sos_constraints(model,result_1$objval)
 # add semioptimal solution as a start vector
 model_2$start <- round(result_1$x,2)
-# result_2 <- gurobi::gurobi(model_2,list(PoolSolutions=20,PoolSearchMode=2))
+result_2 <- gurobi::gurobi(model_2,list(PoolSolutions=20,PoolSearchMode=2))
 
 
 #saveRDS(result_2,"results_credit_data/result_2.RDS")
