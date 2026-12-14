@@ -126,7 +126,7 @@ oofos:::quality(model,result_1)$Piatetsky_Shapiro
 #OLD: [1] 38.738
 
 # For comparison: subgroup discovery with R package rsubgroup:
-task <- CreateSDTask(dat[indexs,], as.target("credit_risk", "good risk"), SDTaskConfig(attributes=colnames(dat),qf="ps",method="sdmap",k=1,maxlen=100,discretize=TRUE,nbins=3,nodefaults=FALSE))
+task <- CreateSDTask(dat[indexs,-9], as.target("credit_risk", "good risk"), SDTaskConfig(attributes=colnames(dat[,-9]),qf="ps",method="sdmap",k=1,maxlen=100,discretize=TRUE,nbins=3,nodefaults=FALSE))
 result_rsubgroup <- DiscoverSubgroupsByTask(task)
 (result_rsubgroup[[1]])@quality
 # [1] 39.144
@@ -168,8 +168,8 @@ extent <- oofos:::compute_phi(intent,whole_context)
 n_1 <- sum((extent*(whole_objective>0))[-indexs] )
 N_1 <- sum(extent[-indexs])
 
-#n_1: number of persons (within the test dataset) ouside the subgorup with good credit status 
-#N_1: number of persons outside the subgroup (within the test dataset) 
+#n_2: number of persons (within the test dataset) ouside the subgorup with good credit status 
+#N_2: number of persons outside the subgroup (within the test dataset) 
 n_2 <- sum(((1-extent)*(whole_objective>0))[-indexs] )
 N_2 <- sum((1-extent)[-indexs])
 
