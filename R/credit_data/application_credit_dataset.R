@@ -46,11 +46,11 @@ whole_objective <- oofos:::compute_objective(dat,"credit_risk","good risk")
 
 table(objective)
 
-# objective
-# -0.00628930817610063  0.00293255131964809
-# 159                  341
-#
-# 341 good states and 159 bad states
+#objective
+#-0.00632911392405063  0.00292397660818713 
+                 158                  342 
+
+# 342 good states and 158 bad states
 
 
 ############################################################################
@@ -66,79 +66,100 @@ model$A <- as.matrix(model$A)
 # add additional constraints that may help to speed up the optimization
 model <- oofos:::add_attr_antiimplications(model)
 #compute a preliminary result with timelimit of 10 minits
- result_1 <- gurobi::gurobi(model,list(timelimit=60*10000000000))
-
+ result_1 <- gurobi::gurobi(model,params=list(timelimit=Inf))
+result_1$objval
+# [1] 0.3704937
 
 
 # save result
 # saveRDS(result_1,"results_credit_data/result_1.RDS")
 
-result_1 <- readRDS("results_credit_data/result_1.RDS")
+# result_1 <- readRDS("results_credit_data/result_1.RDS")
+
 
 result_1$objval
-# [1] 0.3223593
-
+# [1] 0.3704937
 
 result_1$runtime
+# [1] 2745.931
+
+result_1$runtime/60
+# [1] 45.76552 computation time ca. 46 minutes
+
+
+
+
+
+
+# old: result_1$objval
+# [1] 0.3223593
+#
+#
+#result_1$runtime
 # [1] 601.01
 
 # use semioptimal solution to tighten the search space via optimistic estimates
 # (in the style of M. Boley and H. Grosskreutz. Non-redundant subgroup discovery us-
 # ing a closure system.)
-model_2 <- oofos:::add_sos_constraints(model,result_1$objval)
+# model_2 <- oofos:::add_sos_constraints(model,result_1$objval)
 # add semioptimal solution as a start vector
-model_2$start <- round(result_1$x,2)
-result_2 <- gurobi::gurobi(model_2,list(PoolSolutions=20,PoolSearchMode=2))
+# model_2$start <- round(result_1$x,2)
+#result_2 <- gurobi::gurobi(model_2,list(PoolSolutions=20,PoolSearchMode=2))
 
 
 #saveRDS(result_2,"results_credit_data/result_2.RDS")
 
-result_2 <- readRDS("results_credit_data/result_2.RDS")
+# result_2 <- readRDS("results_credit_data/result_2.RDS")
 
 #overall runtie in hours
-(result_1$runtime  + result_2$runtime)/3600
+# (result_1$runtime  + result_2$runtime)/3600
 # [1] 9.11968
 
-result_2$objval
+# result_2$objval
 
 # [1] 0.3572364
 
 #Piatetsky-Shapiro quality value
-oofos:::quality(model_2,result_2)$Piatetsky_Shapiro
-#[1] 38.738
+oofos:::quality(model,result_1)$Piatetsky_Shapiro
+
+# [1] 40.04
+#OLD: [1] 38.738
 
 # For comparison: subgroup discovery with R package rsubgroup:
-task <- CreateSDTask(dat[indexs,], as.target("class", "good"), SDTaskConfig(attributes=colnames(dat),qf="ps",method="sdmap",k=1,maxlen=100,discretize=TRUE,nbins=3,nodefaults=FALSE))
+task <- CreateSDTask(dat[indexs,], as.target("credit_risk", "good risk"), SDTaskConfig(attributes=colnames(dat),qf="ps",method="sdmap",k=1,maxlen=100,discretize=TRUE,nbins=3,nodefaults=FALSE))
 result_rsubgroup <- DiscoverSubgroupsByTask(task)
 (result_rsubgroup[[1]])@quality
-#[1] 38.328
+# [1] 39.144
+
+# slot description
+(result_rsubgroup[[1]])
+# [1] "status=... >= 200 DM / salary for at least 1 year" "other_debtors=none"    
+
+# OLD [1] 38.328
 # value is a little bit smaller than for exhaustive subgroup discovery via MILP
 
 
 
 
 # Subgroup with largest value of the Piatetsky-Shapiro quality function
-extent <- round(result_2$x[(1:500)],2)
-intent <- round(result_2$x[-(1:500)],2)
+extent <- round(result_1$x[(1:500)],2)
+intent <- round(result_1$x[-(1:500)],2)
 colnames(training_context)[which(intent==1)]
 # ...
 # manually read out extreme attributes:
 
-# checking_status: no checking
-# credit_amount in [522,11054]
+# "status: ... >= 200 DM / salary for at least 1 year"
+# credit_amount in [518,15653]
 # duration in [4,60]  # *
 # age in [20,65] # min*
-# existing_credits in [1,3] # min*
-# installment_commitment in [1,4] #*
-# residence_since in [1,4] #*
-# num_dependents in[1,2] #*
+
 
 
 
 # Sample Splitting analysis of statistical significance
 
 pre_extent <- rep(0,1000)
-pre_extent[indexs[which(result_2$x>=0.5)]] <- 1
+pre_extent[indexs[which(result_1$x>=0.5)]] <- 1
 intent <- oofos:::compute_psi(pre_extent,whole_context)
 extent <- oofos:::compute_phi(intent,whole_context)
 
@@ -156,8 +177,20 @@ X <- rbind(c(n_1, N_1-n_1),c(n_2,N_2-n_2))
 fisher.test(X,alternative="greater")
 
 
-# For comparison: rsubgroup:
-# TODO
+     Fisher's Exact Test for Count Data
+
+data:  X
+p-value = 5.054e-12
+alternative hypothesis: true odds ratio is greater than 1
+95 percent confidence interval:
+ 3.129885      Inf
+sample estimates:
+odds ratio 
+  4.824012 
+
+
+
+
 
 
 ############################################################################
