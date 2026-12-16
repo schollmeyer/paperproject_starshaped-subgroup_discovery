@@ -93,6 +93,7 @@ for(k in (1:n_rep)){
   rademacher_complexity[k] <- compute_rademacher_complexity(gbsb[l,,]>=cut_value)$complexity#result$incidence)$complexity
   cutting_value[k] <- cut_value
   index <- which(vc_dimension>=2&vc_dimension<=78)
+  print(k)
   if(length(index)>1){plot(vc_dimension[index],rademacher_complexity[index])}
 
 }
