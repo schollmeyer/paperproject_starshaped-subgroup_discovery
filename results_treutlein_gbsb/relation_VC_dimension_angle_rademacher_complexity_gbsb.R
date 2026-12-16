@@ -1,4 +1,4 @@
-compute_rademacher_complexity <-function (incidence,n_rep=10000) {
+compute_rademacher_complexity <-function (incidence,n_rep=1000) {
   if (is.null(incidence)) {
     return(list(complexity = 0))
   }
