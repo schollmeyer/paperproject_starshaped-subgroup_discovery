@@ -102,34 +102,37 @@ saveRDS(vc_dimension,"results_treutlein_gbsb/vc_dimension.RDS")
 saveRDS(rademacher_complexity,"results_treutlein_gbsb/rademacher_complexity.RDS")
 saveRDS(cutting_value,"results_treutlein_gbsb/cutting_value.RDS")
 
-pplot <- ggplot(data=data.frame(x=vc_dimension[index],y=rademacher_complexity[index]*180), aes(x=x,y=y))
-pplot + layer( mapping = NULL,   position = "identity",   stat="identity",   geom = "point") +labs(x = "VC dimension",y="cutting value in degrees")
+pplot <- ggplot(data=data.frame(x=vc_dimension,y=rademacher_complexity), aes(x=x,y=y))
+pplot + layer( mapping = NULL,   position = "identity",   stat="identity",   geom = "point") +labs(x = "VC dimension",y="Rademacher complexity")
 
 pplot <- ggplot(data=data.frame(x=vc_dimension[index],y=cutting_value[index]*180), aes(x=x,y=y))
 pplot + layer( mapping = NULL,   position = "identity",   stat="identity",   geom = "point") +labs(x = "VC dimension",y="cutting value in degrees")
 
 
-cor(rademacher_complexity[(1:k)],vc_dimension[(1:k)],method="kendall")
+cor(rademacher_complexity[(1:k)],vc_dimension[(1:k)])
 cor(cutting_value[index],vc_dimension[index])
 
-# [1] 0.9993353
+# [1] 0.9989939
+
+
 
 summary(lm(rademacher_complexity[(1:k)]~vc_dimension[(1:k)]))
 
-# Call:
-#   lm(formula = rademacher_complexity[(1:k)] ~ vc_dimension[(1:k)])
-#
-# Residuals:
-#   Min      1Q  Median      3Q     Max
-# -6.7397 -0.3556  0.0203  0.2680  3.3644
-#
-# Coefficients:
-#   Estimate Std. Error t value Pr(>|t|)
-# (Intercept)         0.185801   0.049516   3.752 0.000207 ***
-#   vc_dimension[(1:k)] 0.546162   0.001093 499.493  < 2e-16 ***
-#   ---
-#   Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
-#
-# Residual standard error: 0.8016 on 332 degrees of freedom
-# Multiple R-squared:  0.9987,	Adjusted R-squared:  0.9987
-# F-statistic: 2.495e+05 on 1 and 332 DF,  p-value: < 2.2e-16
+Call:
+lm(formula = rademacher_complexity[(1:k)] ~ vc_dimension[(1:k)])
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-1.89839 -0.26064  0.07436  0.32183  1.58762 
+
+Coefficients:
+                    Estimate Std. Error t value Pr(>|t|)    
+(Intercept)         3.312881   0.020799   159.3   <2e-16 ***
+vc_dimension[(1:k)] 0.452501   0.000643   703.7   <2e-16 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 0.493 on 998 degrees of freedom
+Multiple R-squared:  0.998,     Adjusted R-squared:  0.998 
+F-statistic: 4.952e+05 on 1 and 998 DF,  p-value: < 2.2e-16
+
