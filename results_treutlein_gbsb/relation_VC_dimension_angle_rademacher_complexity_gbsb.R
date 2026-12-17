@@ -19,7 +19,7 @@ compute_rademacher_complexity <-function (incidence,n_rep=1000) {
     return(list(complexity = 0))
   }
   if (n_rows == 1) {
-    return(list(complexity = 1))
+    return(list(complexity = 0))
   }
   result <- 0
 
@@ -46,7 +46,7 @@ compute_rademacher_complexity <-function (incidence,n_rep=1000) {
 
   }
 
-  return(list(complexity=result/n_rep))
+  return(list(complexity=result/n_rep/n_rows))
 }
 
 
@@ -122,17 +122,18 @@ Call:
 lm(formula = rademacher_complexity[(1:k)] ~ vc_dimension[(1:k)])
 
 Residuals:
-     Min       1Q   Median       3Q      Max 
--1.89839 -0.26064  0.07436  0.32183  1.58762 
+      Min        1Q    Median        3Q       Max 
+-0.021727 -0.002996  0.001448  0.004258  0.018970 
 
 Coefficients:
-                    Estimate Std. Error t value Pr(>|t|)    
-(Intercept)         3.312881   0.020799   159.3   <2e-16 ***
-vc_dimension[(1:k)] 0.452501   0.000643   703.7   <2e-16 ***
+                     Estimate Std. Error t value Pr(>|t|)    
+(Intercept)         4.103e-02  1.043e-03   39.33   <2e-16 ***
+vc_dimension[(1:k)] 5.667e-03  3.086e-05  183.64   <2e-16 ***
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
-Residual standard error: 0.493 on 998 degrees of freedom
-Multiple R-squared:  0.998,     Adjusted R-squared:  0.998 
-F-statistic: 4.952e+05 on 1 and 998 DF,  p-value: < 2.2e-16
+Residual standard error: 0.006868 on 78 degrees of freedom
+Multiple R-squared:  0.9977,    Adjusted R-squared:  0.9977 
+F-statistic: 3.372e+04 on 1 and 78 DF,  p-value: < 2.2e-16
+
 
