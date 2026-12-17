@@ -19,7 +19,7 @@ compute_rademacher_complexity <-function (incidence,n_rep=1000) {
     return(list(complexity = 0))
   }
   if (n_rows == 1) {
-    return(list(complexity = 1))
+    return(list(complexity = 0))
   }
   result <- 0
 
@@ -46,7 +46,7 @@ compute_rademacher_complexity <-function (incidence,n_rep=1000) {
 
   }
 
-  return(list(complexity=result/n_rep))
+  return(list(complexity=result/n_rep/n_rows))
 }
 
 
