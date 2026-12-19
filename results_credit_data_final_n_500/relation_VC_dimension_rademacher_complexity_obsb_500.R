@@ -95,6 +95,7 @@ for(k in (1:n_rep)){
   cutting_value[k] <- cut_value
   index <- which(vc_dimension>=2&vc_dimension<=995)
   if(length(index)>1){plot(vc_dimension[index],rademacher_complexity[index])}
+  print(k)
 
 }
 
