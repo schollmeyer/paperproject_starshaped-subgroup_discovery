@@ -70,7 +70,7 @@ cut_incidence <- function(incidence, cut_value, complexity_measure=width,interva
 
 n_rep <- 1000
 N <- 1000
-obsb_values <- as.vector(obsb)
+#obsb_values <- as.vector(obsb)
 rademacher_complexity <- rep(0,n_rep)
 vc_dimension <- rep(0,n_rep)
 cutting_value <- rep(0,n_rep)
@@ -85,9 +85,11 @@ set.seed(1234567)
 for(k in (1:n_rep)){
   l <- sample((1:N),size=1)
 
-
-  cut_value <- sample(obsb_values, size=1)# runif(1)^0.5
-
+  i1 <- sample((1:N),size=1)
+  i2 <- sample((1:N),size=1)
+  i3 <- sample((1:N),size=1)
+  cut_value <- obsb[i1,i2,i3]# sample(obsb_values, size=1)# runif(1)^0.5
+  gc()
   vc_dimension[k] <- oofos::compute_width(obsb[l,,]>=cut_value)$width
   #vc_dimension[k] <- sample((10:300),size=1)
   #result <- cut_incidence(obsb[k,,],cut_value=vc_dimension[k], complexity_measure=width)
