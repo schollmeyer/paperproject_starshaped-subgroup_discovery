@@ -307,12 +307,20 @@ incidence <- ssd$incidence
 idxs <- which(ssd$star==1)
 incidence2 <- incidence[idxs,idxs]
 temp <- oofos:::compute_maximal_elements(incidence2)
-ids <- idxs[temp]
+
 size <- rep(0,length(temp))
 for(k in seq_len(length(temp))){
   size[k] <- sum(incidence2[,temp[k]])
 }
 
+o <- order(size,decreasing=TRUE)
+o <- o[(1:14)]
+(size[o])
+
+ids <- idxs[temp[o]]
+
+df_table <- dat[ids[o], -c(9,21)] 
+df_table <- cbind(df_table, data.frame(size=size[o]))
 
 
 
