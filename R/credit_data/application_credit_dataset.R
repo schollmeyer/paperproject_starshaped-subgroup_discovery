@@ -302,6 +302,20 @@ user    system   elapsed
 fisher.test(X,alternative="greater")
 
 
+ssd <- readRDS("ssd_vc_25_curated.RDS")
+incidence <- ssd$incidence
+idxs <- which(ssd$star==1)
+incidence2 <- incidence[idxs,idxs]
+temp <- oofos:::compute_maximal_elements(incidence2)
+ids <- idxs[temp]
+size <- rep(0,length(temp))
+for(k in seq_len(length(temp))){
+  size[k] <- sum(incidence2[,temp[k]])
+}
+
+
+
+
 
 #sample splitting
 
