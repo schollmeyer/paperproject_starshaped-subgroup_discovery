@@ -303,7 +303,29 @@ fisher.test(X,alternative="greater")
 
 
 
-#
+#sample splitting
+
+train_objective <- rep(0,1000)
+train_objective[indexs] <- objective
+
+ssd_vc_25 <- discover_starshaped_subgroups_recompute(ssd_vc_99,train_objective)
+
+extent <- ssd_vc_25$x
+
+#n_1: number of persons (within the test dataset) in the subgorup with good credit status 
+#N_1: size of subgroup (within the test dataset) 
+n_1 <- sum((extent*(whole_objective>0))[-indexs] )
+N_1 <- sum(extent[-indexs])
+
+#n_2: number of persons (within the test dataset) ouside the subgorup with good credit status 
+#N_2: number of persons outside the subgroup (within the test dataset) 
+n_2 <- sum(((1-extent)*(whole_objective>0))[-indexs] )
+N_2 <- sum((1-extent)[-indexs])
+
+X <- rbind(c(n_1, N_1-n_1),c(n_2,N_2-n_2))
+fisher.test(X,alternative="greater")
+
+
 
 
 
