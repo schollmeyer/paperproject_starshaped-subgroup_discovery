@@ -290,5 +290,20 @@ N_1 <- sum(mask * star )
 n_2 <- sum(mask * (1-star) *(objective>0))
 N_2 <- sum(mask *(1- star) )
 
-X <- rbind(c(n_1, N_1-n_1),c(n_2,N_2-n_2))
+X <- rbind(c(n_1, N_1-n_1),c(n_2,N_2-n_2))> system.time(ssd_vc_99 <- oofos::discover_starshaped_subgroups(obsb,objective=whole_objective,complexity_measure=oofos:::compute_width,complexity_control=25))
+======================================================================================================================
+   
+#########
+
+###starshaped subgroup discovery with vc=25
+
+user    system   elapsed 
+80081.296  3080.667 83160.384 
 fisher.test(X,alternative="greater")
+
+
+
+#
+
+
+
