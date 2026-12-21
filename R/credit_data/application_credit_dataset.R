@@ -314,12 +314,14 @@ for(k in seq_len(length(temp))){
 }
 
 o <- order(size,decreasing=TRUE)
+
+
 o <- o[(1:14)]
 (size[o])
-
 ids <- idxs[temp[o]]
 
-df_table <- dat[ids[o], -c(9,21)] 
+
+df_table <- dat[ids, -c(9,21)] 
 df_table <- cbind(df_table, data.frame(size=size[o]))
 
 
@@ -330,7 +332,7 @@ df_table <- cbind(df_table, data.frame(size=size[o]))
 train_objective <- rep(0,1000)
 train_objective[indexs] <- objective
 
-ssd_vc_25 <- discover_starshaped_subgroups_recompute(ssd_vc_99,train_objective)
+ssd_vc_25 <- discover_starshaped_subgroups_recompute(ssd,train_objective)
 
 extent <- ssd_vc_25$x
 
