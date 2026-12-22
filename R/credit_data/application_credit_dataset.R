@@ -316,13 +316,13 @@ for(k in seq_len(length(temp))){
 o <- order(size,decreasing=TRUE)
 
 
-o <- o[(1:14)]
+o <- o[(1:18)]
 (size[o])
 ids <- idxs[temp[o]]
 
 
-df_table <- dat[ids, -c(9,21)] 
-df_table <- cbind(df_table, data.frame(size=size[o]))
+df_table <- dat[c(ssd$center_id,ids), -c(9,21)] 
+df_table <- cbind(df_table, data.frame(size=c(0,size[o])))
 
 
 
@@ -332,9 +332,9 @@ df_table <- cbind(df_table, data.frame(size=size[o]))
 train_objective <- rep(0,1000)
 train_objective[indexs] <- objective
 
-ssd <- discover_starshaped_subgroups_recompute(ssd_vc_99,train_objective)
+ssd <- discover_starshaped_subgroups_recompute(ssd,train_objective)
 
-extent <- ssd
+extent <- ssd$x
 
 #n_1: number of persons (within the test dataset) in the subgorup with good credit status 
 #N_1: size of subgroup (within the test dataset) 
@@ -348,6 +348,19 @@ N_2 <- sum((1-extent)[-indexs])
 
 X <- rbind(c(n_1, N_1-n_1),c(n_2,N_2-n_2))
 fisher.test(X,alternative="greater")
+
+## result for vc =99
+
+Fisher's Exact Test for Count Data
+
+data:  X
+p-value = 0.006136
+alternative hypothesis: true odds ratio is greater than 1
+95 percent confidence interval:
+ 1.27749     Inf
+sample estimates:
+odds ratio 
+  2.096563 
 
 
 
