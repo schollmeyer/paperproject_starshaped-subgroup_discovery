@@ -332,9 +332,9 @@ df_table <- cbind(df_table, data.frame(size=size[o]))
 train_objective <- rep(0,1000)
 train_objective[indexs] <- objective
 
-ssd_vc_25 <- discover_starshaped_subgroups_recompute(ssd,train_objective)
+ssd <- discover_starshaped_subgroups_recompute(ssd_vc_99,train_objective)
 
-extent <- ssd_vc_25$x
+extent <- ssd
 
 #n_1: number of persons (within the test dataset) in the subgorup with good credit status 
 #N_1: size of subgroup (within the test dataset) 
