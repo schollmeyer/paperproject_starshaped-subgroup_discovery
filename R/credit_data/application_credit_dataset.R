@@ -336,9 +336,39 @@ ssd <- discover_starshaped_subgroups_recompute(ssd,train_objective)
 
 extent <- ssd$x
 
+
+###### in training dataset
+
+
+#n_1: number of persons (within the test dataset) in the subgorup with good credit status 
+#N_1: size of subgroup (within the test dataset) 
+n_1 <- sum((extent*(whole_objective>0))[indexs] )
+n_1_0 <- sum((extent*(whole_objective<0))[indexs] )
+N_1 <- sum(extent[indexs])
+#n_2: number of persons (within the test dataset) ouside the subgorup with good credit status 
+#N_2: number of persons outside the subgroup (within the test dataset) 
+n_2 <- sum(((1-extent)*(whole_objective>0))[indexs] )
+N_2 <- sum((1-extent)[indexs])
+
+q <- sum(extent[indexs])*(n_1/N_1 -(n_1+ n_2)/(N_1+N_2))
+# (empirical) Odds Ratio:
+OR <- (n_1/(N_1 - n_1)) / (n_2/(N_2-n_2))
+p <- n_1/N_1
+p0 <- (n_1 +n_2)/(N_1 + N_2)
+
+D_n <- n_1/sum(whole_objective[indexs]>0) -  n_1_0/sum(whole_objective[indexs] <0)
+
+
+#X <- rbind(c(n_1, N_1-n_1),c(n_2,N_2-n_2))
+#fisher.test(X,alternative="greater")
+
+# test dataset
+########################
 #n_1: number of persons (within the test dataset) in the subgorup with good credit status 
 #N_1: size of subgroup (within the test dataset) 
 n_1 <- sum((extent*(whole_objective>0))[-indexs] )
+
+n_1_0 <- sum((extent*(whole_objective<0))[-indexs] )
 N_1 <- sum(extent[-indexs])
 
 #n_2: number of persons (within the test dataset) ouside the subgorup with good credit status 
@@ -346,6 +376,15 @@ N_1 <- sum(extent[-indexs])
 n_2 <- sum(((1-extent)*(whole_objective>0))[-indexs] )
 N_2 <- sum((1-extent)[-indexs])
 
+
+q <- sum(extent[indexs])*(n_1/N_1 -(n_1+ n_2)/(N_1+N_2))
+# (empirical) Odds Ratio:
+OR <- (n_1/(N_1 - n_1)) / (n_2/(N_2-n_2))
+p <- n_1/N_1
+p0 <- (n_1 +n_2)/(N_1 + N_2)
+
+
+D_n <- n_1/sum(whole_objective[-indexs]>0) -  n_1_0/sum(whole_objective[-indexs] <0)
 X <- rbind(c(n_1, N_1-n_1),c(n_2,N_2-n_2))
 fisher.test(X,alternative="greater")
 
@@ -361,6 +400,19 @@ alternative hypothesis: true odds ratio is greater than 1
 sample estimates:
 odds ratio 
   2.096563 
+
+
+
+
+######
+VC   |   training: D_n   | q  | OR   
+
+Inf  |
+
+250  |
+
+99  |  0.2823673 |       57.976      |  23.64688   ||| 0.04447904 | 17.16891| 1.892788
+
 
 
 
