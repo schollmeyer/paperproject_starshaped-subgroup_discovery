@@ -316,7 +316,7 @@ for(k in seq_len(length(temp))){
 o <- order(size,decreasing=TRUE)
 
 
-o <- o[(1:18)]
+o <- o[(1:15)]
 (size[o])
 ids <- idxs[temp[o]]
 
